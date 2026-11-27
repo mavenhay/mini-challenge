@@ -5,51 +5,73 @@ export class AppService {
   getHello(): string {
     return 'Hello World!';
   }
-  getAngka(a:number) {
-    if (a<1||a>100) throw new Error(`Angka bukan bilangan bulat 1-100`);
+
+  // SOAL 1 — Cek Bilangan
+  getAngka(a: number) {
     return {
-      angka:a,
-      jenis:a%2==0?"genap":"ganjil",
-      kuadrat:a**2,
-      kelipatanLima:a%5==0
-    }
+      angka: a,
+      jenis: a % 2 === 0 ? 'genap' : 'ganjil',
+      kuadrat: a ** 2,
+      kelipatanLima: a % 5 === 0,
+    };
   }
-  getSuhu(a:number,awal:string, akhir:string) {
-    let hasil = 0;
-    if (awal=="fahrenheit"&&akhir=="celcius"){
-      hasil = (a-32)*5/9;
-    } else if (awal=="celcius"&&akhir=="fahrenheit"){
-      hasil=a*9/5+32;
-    } else if (awal=="kelvin"&&akhir=="fahrenheit"){
-      hasil = a-273.15;
-      hasil = a*9/5+32;
-    } else if (awal=="fahrenheit"&&akhir=="kelvin"){
-      hasil = a-273.15;
-      hasil = (a-32)*5/9;
-    } else if (awal=="celcius"&&akhir=="kelvin"){
-      hasil = a+273.15
-    } else if (awal=="kelvin"&&akhir=="celcius"){
-      hasil = a-273.15
+
+  // SOAL 2 — Konversi Suhu (pivot melalui Celsius)
+  getSuhu(a: number, awal: string, akhir: string) {
+    // Step 1: Convert source → Celsius
+    let celsius: number;
+    if (awal === 'celsius') {
+      celsius = a;
+    } else if (awal === 'fahrenheit') {
+      celsius = (a - 32) * (5 / 9);
+    } else {
+      // kelvin
+      celsius = a - 273.15;
     }
+
+    // Step 2: Convert Celsius → target
+    let hasil: number;
+    if (akhir === 'celsius') {
+      hasil = celsius;
+    } else if (akhir === 'fahrenheit') {
+      hasil = celsius * (9 / 5) + 32;
+    } else {
+      // kelvin
+      hasil = celsius + 273.15;
+    }
+
     return {
-      nilaiAsal:a,
-      satuanAsal:awal,
-      hasil: hasil,
-      satuanHasil: akhir
-    }
+      nilaiAsal: a,
+      satuanAsal: awal,
+      hasil: Math.round(hasil * 100) / 100,
+      satuanHasil: akhir,
+    };
   }
-  getDeret(j:string,jum:number){
-    let d:number[] = [];
-    for (let i=1;i<=jum;i++){
-      if((j=="genap"&&i%2!=0)||(j=="ganjil"&&i%2==0)) continue;
-      if (j=="kuadrat")d.push(i*i);
-      else d.push(i);
+
+  // SOAL 3 — Generator Deret Bilangan
+  getDeret(jenis: string, jumlah: number, urutan: string) {
+    const data: number[] = [];
+    let i = 1;
+    while (data.length < jumlah) {
+      if (jenis === 'ganjil') {
+        data.push(2 * i - 1); // 1, 3, 5, ...
+      } else if (jenis === 'genap') {
+        data.push(2 * i); // 2, 4, 6, ...
+      } else {
+        data.push(i * i); // 1, 4, 9, ...
+      }
+      i++;
     }
+
+    if (urutan === 'desc') {
+      data.reverse();
+    }
+
     return {
-      jenis:j,
-      jumlah:jum,
-      data: d,
-      total: d.reduce((t,n)=>t+n,0)
-    }
+      jenis,
+      jumlah,
+      data,
+      total: data.reduce((t, n) => t + n, 0),
+    };
   }
 }
